@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Do You Love Me?</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            width: 100vw;
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+            background-color: #ffe6e6;
+            text-align: center;
+            /* Ito ang tatanggal sa scrollbars */
+            overflow: hidden; 
+            position: fixed;
+        }
+
+        #main-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+        }
+
+        #question {
+            color: #d63384;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        #display-image {
+            width: 180px;
+            height: 180px;
+            object-fit: contain;
+            margin-bottom: 20px;
+            z-index: 10;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            z-index: 20;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            white-space: nowrap;
+        }
+
+        #yesBtn {
+            background-color: #28a745;
+            color: white;
+            /* Limit para hindi lumampas sa screen */
+            max-width: 95vw;
+            max-height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #noBtn {
+            background-color: #dc3545;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #success-message {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        #success-message img {
+            max-width: 80%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="main-content">
+        <img id="display-image" src="https://c.tenor.com/2BrMVhEIsgIAAAAC/tenor.gif" alt="Cute GIF">
+        <h1 id="question">Do you love me? ❤️</h1>
+        <div class="buttons">
+            <button id="yesBtn">Yes</button>
+            <button id="noBtn">No</button>
+        </div>
+    </div>
+
+    <div id="success-message" class="hidden">
+        <img src="https://media.tenor.com/DJ19eFwo7qYAAAAi/my-lover.gif">
+        <h1 style="font-size: 3rem; color: #d63384;">I love you too! 😍</h1>
+    </div>
+
+    <script>
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const questionText = document.getElementById('question');
+        const displayImage = document.getElementById('display-image');
+        const mainContent = document.getElementById('main-content');
+        const successMessage = document.getElementById('success-message');
+
+        const phrases = [
+            { text: "Are you sure? ", img: "https://media.tenor.com/7uQ4GHysrS0AAAAi/tkthao219-bubududu.gif" },
+            { text: "Think again! ", img: "https://media.tenor.com/Q9VuGIKQqEMAAAAi/love-bear.gif" },
+            { text: "Is that your final answer? ", img: "https://media.tenor.com/BL6TlnbQD0sAAAAi/dudu-surprise.gif" },
+            { text: "Please? ", img: "https://media.tenor.com/7uQ4GHysrS0AAAAi/tkthao219-bubududu.gif" },
+            { text: "You're just misclicking, right? ", img: "https://media.tenor.com/9V7fBDAribYAAAAi/cry.gif" },
+            { text: "Give it another thought! ", img: "https://media.tenor.com/BL6TlnbQD0sAAAAi/dudu-surprise.gif" },
+            { text: "I'm gonna cry... ", img: "https://media.tenor.com/7uQ4GHysrS0AAAAi/tkthao219-bubududu.gif" },
+            { text: "Just click the big green button! ", img: "https://media.tenor.com/eL8GIMHWbFAAAAAi/bubu-dudu.gif" }
+        ];
+
+        let yesSize = 1.2;
+        let paddingY = 15;
+        let paddingX = 30;
+        let phraseIndex = 0;
+
+        noBtn.addEventListener('click', () => {
+            questionText.innerText = phrases[phraseIndex].text;
+            displayImage.src = phrases[phraseIndex].img;
+            
+            phraseIndex = (phraseIndex + 1) % phrases.length;
+
+            // Palakihin ang Yes
+            yesSize += 0.4; // Medyo binagalan ang paglaki para hindi agad umapaw
+            paddingY += 12;
+            paddingX += 20;
+            
+            // Font size limit check para iwas overflow
+            if (yesSize < 10) { 
+                yesBtn.style.fontSize = yesSize + "rem";
+            }
+            yesBtn.style.padding = `${paddingY}px ${paddingX}px`;
+
+            // Paliitin ang No
+            let currentNoSize = parseFloat(window.getComputedStyle(noBtn).fontSize);
+            if (currentNoSize > 6) {
+                noBtn.style.fontSize = (currentNoSize - 2) + "px";
+                noBtn.style.padding = "5px 10px";
+            } else {
+                noBtn.style.display = 'none';
+            }
+        });
+
+        yesBtn.addEventListener('click', () => {
+            mainContent.classList.add('hidden');
+            successMessage.classList.remove('hidden');
+            document.body.style.backgroundColor = "#ffb3d9";
+        });
+    </script>
+
+</body>
+</html>
